@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+    <title>炭头咖啡店</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+    <style>
+      body { margin: 0; font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", Arial, sans-serif }
+      #page { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) }
+      #game { position: relative; width: 960px; height: 600px }
+      canvas { display: block; width: 100%; height: 100%; background: #3B2A20 }
+      #loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; background: #3B2A20; transition: opacity .4s }
+      #loading.done { opacity: 0; pointer-events: none }
+      #name { color: #F4B942; font-size: 48px; font-weight: bold; letter-spacing: 4px }
+      #bar { width: 260px; height: 14px; border-radius: 7px; background: #7B5539; overflow: hidden }
+      #fill { width: 0; height: 100%; border-radius: 7px; background: #F4B942; transition: width .3s }
+      #footer { display: flex; align-items: center; justify-content: flex-end; gap: 12px; height: 38px; font-size: 18px }
+      #fullscreen { width: 38px; height: 38px; border: 0; padding: 7px; background: none; cursor: pointer }
+      .phone #page { position: fixed; inset: 0; transform: none }
+      .phone #game { width: 100%; height: 100% }
+      .phone #footer { display: none }
+    </style>
+  </head>
+  <body>
+    <div id="page">
+      <div id="game">
+        <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
+        <div id="loading">
+          <div id="name">炭头咖啡店</div>
+          <div id="bar"><div id="fill"></div></div>
+        </div>
+      </div>
+      <div id="footer">
+        炭头咖啡店
+        <button id="fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="3"><path d="M2 8V2h6M16 2h6v6M22 16v6h-6M8 22H2v-6"/></svg></button>
+      </div>
+    </div>
+    <script>
+      const find = (id) => document.getElementById(id);
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) document.body.className = "phone";
+
+      // The game says when its title screen is up. Until then this page covers it, because the
+      // language and font still download after Unity itself has loaded.
+      addEventListener("cafe-ready", () => {
+        find("fill").style.width = "100%";
+        find("loading").className = "done";
+      });
+
+      const build = "Build/";
+      const script = document.createElement("script");
+      script.src = build + "WebGL.loader.js";
+      script.onload = () => createUnityInstance(find("unity-canvas"), {
+        arguments: [],
+        dataUrl: build + "WebGL.data.unityweb",
+        frameworkUrl: build + "WebGL.framework.js.unityweb",
+        codeUrl: build + "WebGL.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        fullscreenElementID: "game",
+        companyName: "DefaultCompany",
+        productName: "炭头咖啡店",
+        productVersion: "0.1.0",
+      }, (progress) => { find("fill").style.width = 85 * progress + "%"; })
+        .then((game) => { find("fullscreen").onclick = () => game.SetFullscreen(1); })
+        .catch(alert);
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>
